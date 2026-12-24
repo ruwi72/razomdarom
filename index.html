@@ -42,7 +42,8 @@
       <h1>🛒 RazomDarom</h1>
       <p>Усі товари в одному магазині — платіть за доставку раз</p>
     </div>
-    <button type="button" class="share-btn" onclick="shareApp(this)">📤 Поділитися</button>
+    <button type="button" onclick="
+   cla№ss="share-btn" onclick="shareApp(this)">📤 Поділитися</button>
   </div>
 </div>
 
@@ -236,6 +237,21 @@
   }
 
   renderTabs();
+ function shareApp() {
+  var shareData = {
+    title: 'RazomDarom',
+    text: 'Усі товари в одному магазині — платіть за доставку раз (RuWi) :',
+    url: 'https://razomdarom.com.ua'
+  };
+
+  if (navigator.share) {
+    navigator.share(shareData).catch(function() {});
+  } else {
+    navigator.clipboard.writeText(shareData.url);
+    alert('Посилання скопійовано: ' + shareData.url);
+  }
+}
+
 </script>
 </body>     
 
