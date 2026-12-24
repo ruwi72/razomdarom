@@ -84,7 +84,7 @@
   var gHost = "www.google" + ".com";
   var gPath = "/search?q=";
 
-  var SHOPS = [
+  r SHOPS = [
     { name: "Rozetka", domain: "rozetka" + ".com.ua", path: "/ua/search/?text=" },
     { name: "Prom.ua", domain: "prom" + ".ua", path: "/ua/search?search_term=" },
     { name: "Comfy", domain: "comfy" + ".ua", path: "/ua/search/?q=" },
@@ -224,7 +224,7 @@
       out += '<div class="result-item"><div class="res-head"><div class="res-left"><span class="badge-num">' + (j + 1) + '</span><span class="res-title">' + q + '</span></div>';
       out += '<button type="button" class="copy-btn" onclick="copyTxt(\'' + q.replace(/'/g, "\\'") + '\', this)">📋 Копіювати</button></div>';
 
-      if (shop.path) {
+ if (shop.path) {
         var dUrl = proto + shop.domain + shop.path + encodeURIComponent(q);
         out += '<a class="btn-direct" href="' + dUrl + '" target="_blank"><span>Відкрити в ' + shop.name + '</span><span>→</span></a>';
         out += '<a class="btn-google" href="' + gUrl + '" target="_blank"><span>Точний пошук по ' + shop.name + '</span><span>🔍</span></a></div>';
@@ -237,5 +237,5 @@
 
   renderTabs();
 </script>
-</body>
-</html>
+</body>     
+
