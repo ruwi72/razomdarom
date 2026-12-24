@@ -110,8 +110,7 @@
       { name: "Kasta", domain: "kasta.ua", path: "/uk/search/?q=", aff: "" },
       { name: "Intertop", domain: "intertop.ua", path: "/ua/search/?q=", aff: "" },
       { name: "Золотий Вік", domain: "zolotoyvek.ua", path: "/ua/catalogsearch/result/?q=", aff: "" },
-      { name: "Укрзолото", domain: "ukrzoloto.ua", path: "/catalog/search/?q=", aff: "" }
-    ];
+      { name: "Укрзолото", 
     var selectedIdx = 0;
 
     function renderTabs() {
