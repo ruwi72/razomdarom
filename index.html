@@ -338,7 +338,141 @@
             anc: ''
         };
         let selectedShop = SHOPS[0];
-  const history = JSON.parse(localStorage.getItem('rd_history') || '[]');
+        let selectedShop = SHOPS[0];
+        let customDomain = '';
+
+        const DIRECT_SEARCH_IDS = [
+            'rozetka', 'prom', 'epicentr', 'maudau', 'eva', 
+            'makeup', 'allo', 'comfy', 'foxtrot', 'silpo', 
+            'varus', 'metro', 'ecomarket', 'megamarket', 'ultramarket', 
+            'zakaz', 'olx', 'tabletki', 'anc', 'podorozhnyk'
+        ];
+
+        function buildGoogleSiteSearch(domain, query) {
+            const p1 = 'https://';
+            const p2 = 'www.google.';
+            const p3 = 'com/search?q=site:';
+            return p1 + p2 + p3 + domain + '+' + query;
+        }
+
+        function renderShops() {
+            const container = document.getElementById('shops-list');
+            container.innerHTML = '';
+            SHOPS.forEach(shop => {
+                const btn = document.createElement('button');
+                btn.className = 'shop-chip' + (selectedShop && selectedShop.id === shop.id ? ' active' : '');
+                btn.textContent = shop.name;
+                btn.onclick = () => {
+                    selectedShop = shop;
+                    customDomain = '';
+                    document.getElementById('custom-shop-input').value = '';
+                    renderShops();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function selectCustomShop() {
+            const val = document.getElementById('custom-shop-input').value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+            if (!val) return;
+            customDomain = val;
+            selectedShop = null;
+            renderShops();
+            alert('Обрано магазин: ' + customDomain);
+        }
+
+        function addItem() {
+            const container = document.getElementById('items-container');
+            const count = container.children.length + 1;
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `<span class="item-num">${count}</span><input type="text" class="item-input" placeholder="Впишіть ще товар..."><button class="remove-btn" onclick="removeItem(this)">✕</button>`;
+            container.appendChild(div);
+        }
+
+        function removeItem(btn) {
+            btn.parentElement.remove();
+            document.querySelectorAll('.item-num').forEach((el, idx) => el.textContent = idx + 1);
+        }
+
+        function generateLinks() {
+            const inputs = document.querySelectorAll('.item-input');
+            const queries = Array.from(inputs).map(i => i.value.trim()).filter(v => v.length > 0);
+            if (queries.length === 0) { alert('Впишіть хоча б один товар!'); return; }
+
+            saveHistory(queries);
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.innerHTML = '';
+
+            queries.forEach(q => {
+                let targetUrl = '';
+                const encodedQ = encodeURIComponent(q);
+
+                if (selectedShop) {
+                    let baseSearchUrl = '';
+                    
+                    if (DIRECT_SEARCH_IDS.includes(selectedShop.id)) {
+                        const suffix = selectedShop.id === 'olx' ? '/' : '';
+                        baseSearchUrl = 'https://' + selectedShop.domain + selectedShop.path + encodedQ + suffix;
+                    } else if (selectedShop.domain === 'google.com') {
+                        const g1 = 'https://www.google.';
+                        const g2 = 'com';
+                        baseSearchUrl = g1 + g2 + selectedShop.path + encodedQ;
+                    } else {
+                        baseSearchUrl = buildGoogleSiteSearch(selectedShop.domain, encodedQ);
+                    }
+
+                    const affTemplate = AFFILIATE_LINKS[selectedShop.id];
+                    if (affTemplate && affTemplate.trim() !== '') {
+                        if (affTemplate.includes('{url}')) {
+                            targetUrl = affTemplate.replace('{url}', encodeURIComponent(baseSearchUrl));
+                        } else {
+                            const sep = baseSearchUrl.includes('?') ? '&' : '?';
+                            targetUrl = affTemplate.startsWith('http') ? affTemplate : baseSearchUrl + sep + affTemplate;
+                        }
+                    } else {
+                        targetUrl = baseSearchUrl;
+                    }
+                } else if (customDomain) {
+                    targetUrl = buildGoogleSiteSearch(encodeURIComponent(customDomain), encodedQ);
+                }
+
+                const shopLabel = selectedShop ? selectedShop.name : customDomain;
+                const a = document.createElement('a');
+                a.className = 'result-item';
+                a.href = targetUrl;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.innerHTML = `<div><div class="result-item-title">${q}</div><div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Магазин: ${shopLabel}</div></div><span class="result-item-badge">Відкрити ↗</span>`;
+                resultsContainer.appendChild(a);
+            });
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function shareApp() {
+            const inputs = Array.from(document.querySelectorAll('.item-input')).map(i => i.value.trim()).filter(v => v);
+            let shareText = '🛒 RazomDarom — купуй усі товари в одному магазині та економ на доставці!\n';
+            if (inputs.length > 0) {
+                shareText += '\nМій список покупок:\n' + inputs.map((item, i) => `${i + 1}. ${item}`).join('\n') + '\n';
+            }
+            const shareUrl = window.location.href;
+            if (navigator.share) {
+                try { await navigator.share({ title: 'RazomDarom', text: shareText, url: shareUrl }); } catch (e) {}
+            } else {
+                navigator.clipboard.writeText(shareText + '\n' + shareUrl);
+                alert('Посилання та список скопійовано!');
+            }
+        }
+
+        function saveHistory(queries) {
+            let history = JSON.parse(localStorage.getItem('rd_history') || '[]');
+            queries.forEach(q => { if (!history.includes(q)) history.unshift(q); });
+            localStorage.setItem('rd_history', JSON.stringify(history.slice(0, 12)));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('rd_history') || '[]');
             const container = document.getElementById('history-container');
             const card = document.getElementById('history-card');
             if (history.length === 0) { card.style.display = 'none'; return; }
@@ -363,4 +497,3 @@
     </script>
 </body>
 </html>
-                              
