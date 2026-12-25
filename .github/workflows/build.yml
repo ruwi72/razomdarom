@@ -13,25 +13,13 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-      - uses: android-actions/setup-android@v3
+          java-version: 17
       - run: |
           mkdir -p www && cp index.html www/
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android
-          U1="https://github.io"
-          U2="/razomdarom/"
-          cat << EOF > capacitor.config.json
-          {
-            "appId": "com.razomdarom.app",
-            "appName": "RazomDarom",
-            "webDir": "www",
-            "server": {
-              "url": "${U1}${U2}",
-              "cleartext": true
-            }
-          }
-          EOF
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init RazomDarom com.razomdarom.app --web-dir=www
+          node -e 'const fs=require("fs"); const c=JSON.parse(fs.readFileSync("capacitor.config.json")); c.server={url:"https://"+"ruwi72.github.io/razomdarom/",cleartext:true}; fs.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2));'
           npx cap add android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
