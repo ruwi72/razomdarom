@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RazomDarom</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: #0f1115; color: #f3f4f6; }
+    body { padding: 10px 12px 40px; }
+    .hdr { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; width: 100%; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    #coin { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; }
+    .titles { min-width: 0; }
+    .titles h1 { font-size: 16px; color: #f5c542; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .titles p { font-size: 11px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acts { display: flex; gap: 5px; flex-shrink: 0; }
+    .btn { background: #1a1e26; border: 1px solid #2e3440; color: #f3f4f6; padding: 7px 9px; border-radius: 9px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .card { background: #181b22; border: 1px solid #2a2f3a; border-radius: 12px; padding: 10px; margin-bottom: 10px; width: 100%; }
+    .item-box { margin-bottom: 8px; }
+    .row { display: flex; gap: 6px; width: 100%; }
+    .inp { flex: 1; min-width: 0; background: #101318; border: 1px solid #2e3440; color: #fff; padding: 10px; border-radius: 9px; font-size: 15px; outline: none; }
+    .inp:focus { border-color: #f5c542; }
+    .del { background: #2b181c; border: 1px solid #52232b; color: #ff7b89; border-radius: 9px; padding: 0 11px; font-size: 15px; cursor: pointer; }
+    .hist { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+    .h-chip { background: #232834; color: #d1d5db; border: 1px solid #353c4d; border-radius: 99px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+    .add-btn { width: 100%; background: rgba(245,197,66,0.14); border: 1px dashed #f5c542; color: #f5c542; padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ribbon { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; width: 100%; }
+    .ribbon::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; background: #12151b; border: 1px solid #2e3440; color: #f3f4f6; padding: 6px 11px; border-radius: 99px; font-size: 12px; cursor: pointer; }
+    .chip.on { background: #f5c542; color: #111; border-color: #f5c542; font-weight: 700; }
+    .cust-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 6px; flex-wrap: wrap; }
+    .badge { display: none; align-items: center; gap: 6px; background: rgba(245,197,66,0.16); color: #f5c542; padding: 5px 9px; border-radius: 8px; font-size: 12px; }
+    .go-btn { width: 100%; background: linear-gradient(135deg, #f5c542, #dfa518); color: #111; border: none; padding: 13px; border-radius: 11px; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 12px; }
+    .promo { background: #1b202c; border: 1px solid #323a4d; border-radius: 10px; padding: 10px; text-align: center; font-size: 12px; color: #e5e7eb; cursor: pointer; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 99; align-items: center; justify-content: center; padding: 12px; }
+    .m-box { background: #181b22; border: 1px solid #2e3440; border-radius: 14px; width: 100%; max-width: 380px; padding: 14px; }
+    .p-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .p-row input { flex: 1; min-width: 0; background: #101318; border: 1px solid #2e3440; color: #fff; padding: 8px; border-radius: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="brand">
+    <canvas id="coin" width="512" height="512"></canvas>
+    <div class="titles">
+      <h1>RazomDarom</h1>
+      <p>Усі товари в одному кошику</p>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="btn" onclick="openProf()">📋 Мої дані</button>
+    <button class="btn" onclick="shareIt()">📤</button>
+  </div>
+</div>
+
+<div class="card">
+  <div id="items"></div>
+  <button class="add-btn" onclick="addField()">+ Товар</button>
+</div>
+
+<div class="card">
+  <div style="font-size:12px; color:#9ca3af; margin-bottom:7px;">Оберіть магазин або вкажіть свій:</div>
+  <div class="ribbon" id="ribbon"></div>
+  <div class="cust-row">
+    <button class="btn" style="border-color:#f5c542; color:#f5c542;" onclick="setCust()">+ Свій магазин</button>
+    <div class="badge" id="cust-badge">
+      <span id="cust-txt"></span>
+      <span style="cursor:pointer; font-weight:700;" onclick="clrCust()">✕</span>
+    </div>
+  </div>
+</div>
+
+<button class="go-btn" onclick="doSearch()">🔍 Знайти все разом в одному магазині</button>
+
+<div class="promo" id="ad-slot" onclick="goPromo()">🎁 Кешбек та знижки на Rozetka при замовленні від 2 товарів →</div>
+
+<div class="modal" id="prof-modal">
+  <div class="m-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:#f5c542; font-size:14px;">📋 Мої дані для замовлень</strong>
+      <button class="btn" onclick="closeProf()">✕</button>
+    </div>
+    <div class="p-row"><input id="p-name" placeholder="ПІБ отримувача" oninput="saveProf()"><button class="btn" onclick="cp('p-name')">Копія</button></div>
+    <div class="p-row"><input id="p-phone" placeholder="Телефон" oninput="saveProf()"><button class="btn" onclick="cp('p-phone')">Копія</button></div>
+    <div class="p-row"><input id="p-email" placeholder="Пошта" oninput="saveProf()"><button class="btn" onclick="cp('p-email')">Копія</button></div>
+    <div class="p-row"><input id="p-addr" placeholder="Місто / Відділення НП" oninput="saveProf()"><button class="btn" onclick="cp('p-addr')">Копія</button></div>
+  </div>
+</div>
+<script>
+const L1 = [
+  "Усі магазини|",
+  "Rozetka|rozetka.com.ua,Prom.ua|prom.ua,Епіцентр|epicentrk.ua,OLX|olx.ua",
+  "Kasta|kasta.ua,Shafa|shafa.ua,Bigl|bigl.ua,Maudau|maudau.com.ua",
+  "Glovo|glovoapp.com,Bolt Food|food.bolt.eu,Zakaz.ua|zakaz.ua,Loko|loko.silpo.ua",
+  "АТБ|atbmarket.com,Сільпо|silpo.ua,Varus|varus.ua,Фора|fora.ua",
+  "Novus|novus.online,Metro|metro.zakaz.ua,Ашан|auchan.ua,Велмарт|velmart.ua",
+  "Таврія В|tavriav.ua,Маркетопт|marketopt.info,Файно Маркет|faynomarket.com",
+  "Рукавичка|rukavychka.ua,Чудо Маркет|chudo-market.ua,Делікат|delikat.ua",
+  "Сім23|sim23.ua,ЕКО Маркет|eko.com.ua,М'ясомаркет|myasomarket.ua",
+  "Tabletki.ua|tabletki.ua,Liki24|liki24.com,АНЦ|anc.ua,Подорожник|podorozhnyk.ua",
+  "Аптека 911|apteka911.ua,Бажаємо здоров'я|apteka.net.ua,Мед-Сервіс|med-service.com.ua",
+  "Аптека Доброго Дня|add.ua,Копійка Аптека|apteka-kopiyka.com.ua",
+  "1 Соціальна Аптека|1sa.com.ua,Біла Ромашка|bila-romashka.com.ua"
+].join(",");
+
+const L2 = [
+  "Allo|allo.ua,Comfy|comfy.ua,Фокстрот|foxtrot.com.ua,Moyo|moyo.ua",
+  "Цитрус|ctrs.com.ua,Brain|brain.com.ua,Telemart|telemart.ua,ITbox|itbox.ua",
+  "Stylus|stylus.ua,Y.ua|y.ua,КТС|ktc.ua,Аврора|avrora.ua",
+  "EVA|eva.ua,Prostor|prostor.ua,Watsons|watsons.ua,MakeUp|makeup.com.ua",
+  "Parfums|parfums.ua,Brocard|brocard.ua,Червоний Маркет|chervonyi.ua,OnePrice|oneprice.ua",
+  "Intertop|intertop.ua,Answear|answear.ua,Sinsay|sinsay.com,Reserved|reserved.com",
+  "LC Waikiki|lcwaikiki.ua,Sportmaster|sportmaster.ua,Decathlon|decathlon.ua,Megasport|megasport.ua",
+  "Ібіс|ibis.net.ua,Flagman|flagman.kiev.ua,Gorgany|gorgany.com,Нова Лінія|nl.ua",
+  "Leroy Merlin|leroymerlin.ua,JYSK|jysk.ua,IKEA|ikea.com,Агромат|agromat.ua",
+  "Dnipro-M|dnipro-m.ua,Storgom|storgom.ua,Будмен|budmen.ua,Антошка|antoshka.ua",
+  "Будинок Іграшок|bi.ua,Panama|panama.ua,Pampik|pampik.com,MasterZoo|masterzoo.ua",
+  "E-ZOO|e-zoo.com.ua,Zootovary|zootovary.com,Pethouse|pethouse.ua,Exist.ua|exist.ua",
+  "AutoDoc|autodoc.ua,База Автозвуку|avtozvuk.ua,Dok.ua|dok.ua,Yakaboo|yakaboo.ua",
+  "Книгарня Є|book-ye.com.ua,КСД|ksd.ua,Папірус|papirus.com.ua,Akvarel|akvarel.com"
+].join(",");
+
+const STORES = (L1 + "," + L2).split(",").map(s => { const a = s.split("|"); return { n: a[0], d: a[1] || "" }; });
+const AFF = { "rozetka.com.ua": "", "prom.ua": "", "epicentrk.ua": "", "allo.ua": "", "comfy.ua": "" };
+const BANNERS = [
+  { t: "🎁 Кешбек та знижки на Rozetka від 2 товарів →", u: "https://rozetka.com.ua" },
+  { t: "🚚 Безкоштовна доставка в точки видачі Епіцентр →", u: "https://epicentrk.ua" },
+  { t: "💊 Порівняння цін у найближчих аптеках України →", u: "https://tabletki.ua" }
+];
+let curStore = STORES[0], custStore = "", bIdx = 0;
+
+function drawCoin() {
+  const c = document.getElementById("coin"); if (!c) return;
+  const ctx = c.getContext("2d"), g = ctx.createRadialGradient(180,160,40,256,256,250);
+  g.addColorStop(0,"#fff3a8"); g.addColorStop(0.5,"#f5c542"); g.addColorStop(1,"#b87d14");
+  ctx.beginPath(); ctx.arc(256,256,245,0,Math.PI*2); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 14; ctx.strokeStyle = "#ffe57f"; ctx.stroke();
+  ctx.fillStyle = "#4a2e00"; ctx.font = "bold 230px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("₴",256,260); ctx.font = "64px sans-serif"; ctx.fillText("🛒",365,365);
+  ctx.fillStyle = "#fff"; ctx.fillText("✦",145,145); ctx.fillText("✦",375,155);
+}
+<script>
+const L1 = [
+  "Усі магазини|",
+  "Rozetka|rozetka.com.ua,Prom.ua|prom.ua,Епіцентр|epicentrk.ua,OLX|olx.ua",
+  "Kasta|kasta.ua,Shafa|shafa.ua,Bigl|bigl.ua,Maudau|maudau.com.ua",
+  "Glovo|glovoapp.com,Bolt Food|food.bolt.eu,Zakaz.ua|zakaz.ua,Loko|loko.silpo.ua",
+  "АТБ|atbmarket.com,Сільпо|silpo.ua,Varus|varus.ua,Фора|fora.ua",
+  "Novus|novus.online,Metro|metro.zakaz.ua,Ашан|auchan.ua,Велмарт|velmart.ua",
+  "Таврія В|tavriav.ua,Маркетопт|marketopt.info,Файно Маркет|faynomarket.com",
+  "Рукавичка|rukavychka.ua,Чудо Маркет|chudo-market.ua,Делікат|delikat.ua",
+  "Сім23|sim23.ua,ЕКО Маркет|eko.com.ua,М'ясомаркет|myasomarket.ua",
+  "Tabletki.ua|tabletki.ua,Liki24|liki24.com,АНЦ|anc.ua,Подорожник|podorozhnyk.ua",
+  "Аптека 911|apteka911.ua,Бажаємо здоров'я|apteka.net.ua,Мед-Сервіс|med-service.com.ua",
+  "Аптека Доброго Дня|add.ua,Копійка Аптека|apteka-kopiyka.com.ua",
+  "1 Соціальна Аптека|1sa.com.ua,Біла Ромашка|bila-romashka.com.ua"
+].join(",");
+
+const L2 = [
+  "Allo|allo.ua,Comfy|comfy.ua,Фокстрот|foxtrot.com.ua,Moyo|moyo.ua",
+  "Цитрус|ctrs.com.ua,Brain|brain.com.ua,Telemart|telemart.ua,ITbox|itbox.ua",
+  "Stylus|stylus.ua,Y.ua|y.ua,КТС|ktc.ua,Аврора|avrora.ua",
+  "EVA|eva.ua,Prostor|prostor.ua,Watsons|watsons.ua,MakeUp|makeup.com.ua",
+  "Parfums|parfums.ua,Brocard|brocard.ua,Червоний Маркет|chervonyi.ua,OnePrice|oneprice.ua",
+  "Intertop|intertop.ua,Answear|answear.ua,Sinsay|sinsay.com,Reserved|reserved.com",
+  "LC Waikiki|lcwaikiki.ua,Sportmaster|sportmaster.ua,Decathlon|decathlon.ua,Megasport|megasport.ua",
+  "Ібіс|ibis.net.ua,Flagman|flagman.kiev.ua,Gorgany|gorgany.com,Нова Лінія|nl.ua",
+  "Leroy Merlin|leroymerlin.ua,JYSK|jysk.ua,IKEA|ikea.com,Агромат|agromat.ua",
+  "Dnipro-M|dnipro-m.ua,Storgom|storgom.ua,Будмен|budmen.ua,Антошка|antoshka.ua",
+  "Будинок Іграшок|bi.ua,Panama|panama.ua,Pampik|pampik.com,MasterZoo|masterzoo.ua",
+  "E-ZOO|e-zoo.com.ua,Zootovary|zootovary.com,Pethouse|pethouse.ua,Exist.ua|exist.ua",
+  "AutoDoc|autodoc.ua,База Автозвуку|avtozvuk.ua,Dok.ua|dok.ua,Yakaboo|yakaboo.ua",
+  "Книгарня Є|book-ye.com.ua,КСД|ksd.ua,Папірус|papirus.com.ua,Akvarel|akvarel.com"
+].join(",");
+
+const STORES = (L1 + "," + L2).split(",").map(s => { const a = s.split("|"); return { n: a[0], d: a[1] || "" }; });
+const AFF = { "rozetka.com.ua": "", "prom.ua": "", "epicentrk.ua": "", "allo.ua": "", "comfy.ua": "" };
+const BANNERS = [
+  { t: "🎁 Кешбек та знижки на Rozetka від 2 товарів →", u: "https://rozetka.com.ua" },
+  { t: "🚚 Безкоштовна доставка в точки видачі Епіцентр →", u: "https://epicentrk.ua" },
+  { t: "💊 Порівняння цін у найближчих аптеках України →", u: "https://tabletki.ua" }
+];
+let curStore = STORES[0], custStore = "", bIdx = 0;
+
+function drawCoin() {
+  const c = document.getElementById("coin"); if (!c) return;
+  const ctx = c.getContext("2d"), g = ctx.createRadialGradient(180,160,40,256,256,250);
+  g.addColorStop(0,"#fff3a8"); g.addColorStop(0.5,"#f5c542"); g.addColorStop(1,"#b87d14");
+  ctx.beginPath(); ctx.arc(256,256,245,0,Math.PI*2); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 14; ctx.strokeStyle = "#ffe57f"; ctx.stroke();
+  ctx.fillStyle = "#4a2e00"; ctx.font = "bold 230px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("₴",256,260); ctx.font = "64px sans-serif"; ctx.fillText("🛒",365,365);
+  ctx.fillStyle = "#fff"; ctx.fillText("✦",145,145); ctx.fillText("✦",375,155);
+}
+function drawRibbon() {
+  document.getElementById("ribbon").innerHTML = STORES.map((s, i) =>
+    `<div class="chip ${!custStore && curStore.n === s.n ? 'on' : ''}" onclick="pickSt(${i})">${s.n}</div>`
+  ).join("");
+}
+function pickSt(i) { custStore = ""; document.getElementById("cust-badge").style.display = "none"; curStore = STORES[i]; drawRibbon(); }
+function setCust() {
+  const v = prompt("Назва магазину або сайт (наприклад: Аврора або comfy.ua):", custStore);
+  if (v && v.trim()) {
+    custStore = v.trim();
+    document.getElementById("cust-txt").textContent = "🏪 " + custStore;
+    document.getElementById("cust-badge").style.display = "flex";
+    drawRibbon();
+  }
+}
+function clrCust() { custStore = ""; document.getElementById("cust-badge").style.display = "none"; drawRibbon(); }
+
+function getH() { try { return JSON.parse(localStorage.getItem("rd_hist") || "{}"); } catch(e) { return {}; } }
+function addH(i, v) {
+  const h = getH(), arr = h[i] || [];
+  h[i] = [v, ...arr.filter(x => x.toLowerCase() !== v.toLowerCase())].slice(0, 5);
+  localStorage.setItem("rd_hist", JSON.stringify(h));
+}
+function showH(i) {
+  const b = document.getElementById("h-" + i); if (!b) return;
+  b.innerHTML = (getH()[i] || []).map(w => `<span class="h-chip" onclick="putW(${i},'${w.replace(/'/g,"\\'")}')">🕒 ${w}</span>`).join("");
+}
+function putW(i, w) { const el = document.querySelector(`.inp[data-i="${i}"]`); if (el) el.value = w; }
+
+function addField() {
+  const box = document.getElementById("items"), i = box.children.length, div = document.createElement("div");
+  div.className = "item-box";
+  div.innerHTML = `<div class="row"><input class="inp" data-i="${i}" placeholder="Товар ${i+1}" onfocus="showH(${i})">${i>0?`<button class="del" onclick="this.closest('.item-box').remove()">✕</button>`:""}</div><div class="hist" id="h-${i}"></div>`;
+  box.appendChild(div); showH(i);
+}
+
+function doSearch() {
+  const goods = [];
+  document.querySelectorAll(".inp").forEach((el, i) => {
+    const v = el.value.trim();
+    if (v) { goods.push(v); addH(i, v); showH(i); }
+  });
+  if (!goods.length) return alert("Введіть хоча б один товар!");
+
+  const g = goods.join(" ");
+  let q = custStore
+    ? (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(custStore) ? `site:${custStore} ${g}` : `${g} купити ${custStore}`)
+    : (curStore.d ? `site:${curStore.d} ${g}` : `${g} купити в одному магазині`);
+
+  let url = "https://google.com" + encodeURIComponent(q);
+  if (!custStore && curStore.d && AFF[curStore.d]) {
+    url = AFF[curStore.d] + encodeURIComponent(url);
+  }
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function openProf() {
+  const p = JSON.parse(localStorage.getItem("rd_prof") || "{}");
+  ["name","phone","email","addr"].forEach(k => document.getElementById("p-"+k).value = p[k] || "");
+  document.getElementById("prof-modal").style.display = "flex";
+}
+function closeProf() { document.getElementById("prof-modal").style.display = "none"; }
+function saveProf() {
+  const p = {}; ["name","phone","email","addr"].forEach(k => p[k] = document.getElementById("p-"+k).value);
+  localStorage.setItem("rd_prof", JSON.stringify(p));
+}
+function cp(id) { const v = document.getElementById(id).value; if (v) navigator.clipboard.writeText(v); }
+function shareIt() {
+  if (navigator.share) navigator.share({ title: "RazomDarom", url: location.href });
+  else { navigator.clipboard.writeText(location.href); alert("Посилання скопійовано!"); }
+}
+function nextAd() { bIdx = (bIdx + 1) % BANNERS.length; document.getElementById("ad-slot").textContent = BANNERS[bIdx].t; }
+function goPromo() { window.open(BANNERS[bIdx].u, "_blank"); }
+
+drawCoin(); drawRibbon(); addField(); addField(); setInterval(nextAd, 6000);
+</script>
+</body>
+</html>
