@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RazomDarom">
+    <title>RazomDarom — Усі товари в одному магазині</title>
+    <link rel="manifest" id="pwa-manifest">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='66' font-size='52' text-anchor='middle'>🛒</text></svg>">
+    <style>
+        :root { --primary: #2563eb; --bg: #f3f4f6; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; --accent: #10b981; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 50px; max-width: 600px; margin: 0 auto; user-select: none; }
+        header { text-align: center; margin-bottom: 18px; }
+        h1 { font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+        .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+        .actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .pill { background: #e0e7ff; color: var(--primary); border: none; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .pill.install { background: #dcfce7; color: #059669; display: none; }
+        .card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 14px; }
+        .step-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .step-title { font-size: 15px; font-weight: 700; }
+        .link-btn { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; }
+        .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .num { width: 24px; height: 24px; background: var(--bg); color: var(--muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+        input[type="text"] { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 15px; outline: none; user-select: text; }
+        input[type="text"]:focus { border-color: var(--primary); }
+        .del-btn { background: none; border: none; color: #ef4444; font-size: 18px; padding: 4px 8px; cursor: pointer; }
+        .add-btn { width: 100%; padding: 10px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer; }
+        .shops-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+        .shops-scroll::-webkit-scrollbar { display: none; }
+        .shop-chip { flex-shrink: 0; width: 152px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-align: left; cursor: pointer; }
+        .shop-chip.active { border-color: var(--primary); background: #eff6ff; }
+        .shop-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .shop-chip.active .shop-name { color: var(--primary); }
+        .shop-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .custom-box { display: flex; gap: 8px; margin-top: 6px; }
+        .ok-btn { background: var(--text); color: #fff; border: none; border-radius: 12px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+        .search-btn { width: 100%; padding: 15px; background: var(--primary); color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.25); }
+        .open-all { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px; display: none; }
+        .results { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+        .res-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid var(--border); text-decoration: none; color: var(--text); }
+        .badge { background: #eff6ff; color: var(--primary); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; flex-shrink: 0; }
+        .badge.google { background: #fef3c7; color: #b45309; }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag { background: var(--bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 13px; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 99; white-space: nowrap; }
+        .toast.show { opacity: 1; }
+        .build-sig { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 20px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛒 RazomDarom</h1>
+        <p class="subtitle">Усі товари в одному магазині — платіть за доставку раз</p>
+        <div class="actions">
+            <button class="pill" id="btn-share">📤 Поділитися</button>
+            <button class="pill install" id="btn-install">📲 Встановити додаток</button>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="step-head">
+            <span class="step-title">Крок 1. Список товарів:</span>
+            <button class="link-btn" id="btn-reset">Очистити</button>
+        </div>
+        <div id="items"></div>
+        <button class="add-btn" id="btn-add">+ Додати ще товар</button>
+    </div>
+
+    <div class="card">
+        <div class="step-head">
+            <span class="step-title">Крок 2. Оберіть магазин або аптеку:</span>
+            <span style="font-size:12px; color:var(--muted);">гортайте →</span>
+        </div>
+        <div class="shops-scroll" id="shops"></div>
+        <span style="font-size:12px; color:var(--muted);">Або просто впишіть назву будь-якого магазину (без домену):</span>
+        <div class="custom-box">
+            <input type="text" id="custom-shop" placeholder="Наприклад: М'ясна весна, Dmart, Аптека АНЦ">
+            <button class="ok-btn" id="btn-custom-ok">ОК</button>
+        </div>
+    </div>
+
+    <button class="search-btn" id="btn-search">🔍 Знайти товари</button>
+    <button class="open-all" id="btn-open-all">🚀 Відкрити всі посилання одразу</button>
+    <div class="results" id="results"></div>
+
+    <div class="card" id="history-card" style="margin-top:16px; display:none;">
+        <div class="step-head">
+            <span style="font-size:13px; font-weight:700; color:var(--muted);">🕒 Нещодавні пошуки (натисніть, щоб додати)</span>
+            <button class="link-btn" style="color:#ef4444;" id="btn-clear-hist">Очистити</button>
+        </div>
+        <div class="tags" id="history"></div>
+    </div>
+
+    <div class="build-sig" id="build-sig"></div>
+    <div class="toast" id="toast"></div>
+        const SHOPS = deepFreeze([
+            { id: 'home_shop', name: '🟡 Дім і побут', desc: 'Товари для дому та кухні', url: 'https://avrora.ua' },
+            { id: 'supermarket', name: '🔵 Супермаркет', desc: 'Продукти та напої', url: 'https://atbmarket.com' },
+            { id: 'local_net', name: '🛒 Місцева мережа', desc: 'Продукти біля дому', brand: 'Маркетопт' },
+            { id: 'pharmacy', name: '💊 Аптека', desc: 'Ліки та вітаміни', url: 'https://tabletki.ua' },
+            { id: 'hardware', name: '🏗️ Будмаркет', desc: 'Ремонт, меблі, техніка', url: 'https://epicentrk.ua' }
+        ]);
+        function computeHash(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) {
+                h = ((h << 5) - h) + str.charCodeAt(i);
+                h |= 0;
+            }
+            return 'SIG-' + Math.abs(h).toString(16).toUpperCase();
+        }
+
+        const BUILD_META = deepFreeze({
+            uid: (typeof crypto !== 'undefined' && crypto.randomUUID)
+                ? crypto.randomUUID()
+                : 'rd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10),
+            hash: computeHash(JSON.stringify(SHOPS))
+        });
+
+        function checkIntegrity() {
+            if (computeHash(JSON.stringify(SHOPS)) !== BUILD_META.hash) {
+                document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#ef4444;font-weight:700;">⛔ Код додатку було змінено.</div>';
+                throw new Error('Tampered');
+            }
+        }
+
+        document.getElementById('build-sig').textContent = `ID: ${BUILD_META.uid.slice(0, 8)} • ${BUILD_META.hash}`;
+
+        document.addEventListener('contextmenu', e => {
+            if (e.target.tagName !== 'INPUT') e.preventDefault();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'U')) {
+                e.preventDefault();
+            }
+        });
+
+        let selectedShop = SHOPS[0];
+        let customName = '';
+        let links = [];
+
+        const toast = (msg) => {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2200);
+        };
+
+        const saveState = () => {
+            localStorage.setItem('rd_items', JSON.stringify(Array.from(document.querySelectorAll('.item-inp')).map(i => i.value)));
+            localStorage.setItem('rd_shop', selectedShop ? selectedShop.id : '');
+            localStorage.setItem('rd_custom', customName);
+        };
+
+        function addRow(val = '', ph = 'Впишіть товар...') {
+            const box = document.getElementById('items');
+            const n = box.children.length + 1;
+            const div = document.createElement('div');
+            div.className = 'row';
+
+            const num = document.createElement('span');
+            num.className = 'num';
+            num.textContent = n;
+
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'item-inp';
+            inp.value = val;
+            inp.placeholder = ph;
+            inp.oninput = saveState;
+            inp.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const all = Array.from(document.querySelectorAll('.item-inp'));
+                    const idx = all.indexOf(inp);
+                    if (idx < all.length - 1) all[idx + 1].focus();
+                    else addItem(true);
+                }
+            };
+
+            div.appendChild(num);
+            div.appendChild(inp);
+
+            if (n > 1) {
+                const del = document.createElement('button');
+                del.className = 'del-btn';
+                del.textContent = '✕';
+                del.onclick = () => {
+                    div.remove();
+                    document.querySelectorAll('.num').forEach((el, i) => el.textContent = i + 1);
+                    saveState();
+                };
+                div.appendChild(del);
+            }
+            box.appendChild(div);
+        }
+
+        function addItem(focus = false) {
+            checkIntegrity();
+            addRow();
+            saveState();
+            if (focus) {
+                const all = document.querySelectorAll('.item-inp');
+                all[all.length - 1].focus();
+            }
+        }
+
+        function renderShops() {
+            const box = document.getElementById('shops');
+            box.innerHTML = '';
+            SHOPS.forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'shop-chip' + (selectedShop && selectedShop.id === s.id ? ' active' : '');
+                btn.innerHTML = `<div class="shop-name">${s.name}</div><div class="shop-desc">${s.desc}</div>`;
+                btn.onclick = () => {
+                    checkIntegrity();
+                    selectedShop = s;
+                    customName = '';
+                    document.getElementById('custom-shop').value = '';
+                    renderShops();
+                    saveState();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        function setCustomShop() {
+            checkIntegrity();
+            const val = document.getElementById('custom-shop').value.trim();
+            if (!val) return toast('⚠️ Впишіть назву магазину');
+            customName = val;
+            selectedShop = null;
+            renderShops();
+            saveState();
+            toast('Обрано: ' + customName);
+        }
+        function runSearch() {
+            checkIntegrity();
+            const queries = Array.from(document.querySelectorAll('.item-inp')).map(i => i.value.trim()).filter(Boolean);
+            if (!queries.length) return toast('⚠️ Впишіть хоча б один товар');
+
+            const customVal = document.getElementById('custom-shop').value.trim();
+            if (customVal && customName !== customVal) {
+                customName = customVal;
+                selectedShop = null;
+                renderShops();
+                saveState();
+            }
+
+            let h = JSON.parse(localStorage.getItem('rd_hist') || '[]');
+            queries.forEach(q => {
+                h = h.filter(x => x.toLowerCase() !== q.toLowerCase());
+                h.unshift(q);
+            });
+            localStorage.setItem('rd_hist', JSON.stringify(h.slice(0, 15)));
+            renderHistory();
+
+            const resBox = document.getElementById('results');
+            resBox.innerHTML = '';
+            links = [];
+
+            queries.forEach(q => {
+                let href = '';
+                let isGoogle = false;
+                const eq = encodeURIComponent(q);
+
+                if (selectedShop) {
+                    if (selectedShop.url) {
+                        href = selectedShop.url + eq + (selectedShop.id === 'olx' ? '/' : '');
+                    } else if (selectedShop.site) {
+                        href = 'https://google.com:' + selectedShop.site + '+' + eq;
+                        isGoogle = true;
+                    } else {
+                        href = 'https://google.com' + encodeURIComponent(selectedShop.brand) + '+' + eq;
+                        isGoogle = true;
+                    }
+                } else if (customName) {
+                    href = 'https://google.com' + encodeURIComponent(customName) + '+' + eq;
+                    isGoogle = true;
+                }
+
+                links.push(href);
+                const label = selectedShop ? selectedShop.name : '🏪 ' + customName;
+                const a = document.createElement('a');
+                a.className = 'res-item';
+                a.href = href;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.innerHTML = `<div><div style="font-weight:600;font-size:15px;">${q}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${label}</div></div><span class="badge ${isGoogle ? 'google' : ''}">${isGoogle ? 'Google ↗' : 'В магазин ↗'}</span>`;
+                resBox.appendChild(a);
+            });
+
+            document.getElementById('btn-open-all').style.display = queries.length > 1 ? 'block' : 'none';
+            resBox.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderHistory() {
+            const h = JSON.parse(localStorage.getItem('rd_hist') || '[]');
+            const card = document.getElementById('history-card');
+            const box = document.getElementById('history');
+            if (!h.length) {
+                card.style.display = 'none';
+                return;
+            }
+            card.style.display = 'block';
+            box.innerHTML = '';
+            h.forEach(item => {
+                const span = document.createElement('span');
+                span.className = 'tag';
+                span.textContent = '+ ' + item;
+                span.onclick = () => {
+                    const empty = Array.from(document.querySelectorAll('.item-inp')).find(i => !i.value.trim());
+                    if (empty) empty.value = item;
+                    else addRow(item);
+                    saveState();
+                    toast('Додано: ' + item);
+                };
+                box.appendChild(span);
+            });
+        }
+
+        document.getElementById('btn-add').onclick = () => addItem(true);
+        document.getElementById('btn-reset').onclick = () => {
+            checkIntegrity();
+            document.getElementById('items').innerHTML = '';
+            addRow('', 'Наприклад: кава в зернах');
+            addRow('', 'Наприклад: паперові рушники');
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('btn-open-all').style.display = 'none';
+            saveState();
+            toast('Список очищено');
+        };
+        document.getElementById('btn-custom-ok').onclick = setCustomShop;
+        document.getElementById('custom-shop').onkeydown = (e) => { if (e.key === 'Enter') setCustomShop(); };
+        document.getElementById('btn-search').onclick = runSearch;
+        document.getElementById('btn-open-all').onclick = () => {
+            checkIntegrity();
+            links.forEach(u => window.open(u, '_blank'));
+            toast('Якщо відкрилась 1 вкладка — дозвольте спливаючі вікна');
+        };
+        document.getElementById('btn-clear-hist').onclick = () => {
+            localStorage.removeItem('rd_hist');
+            renderHistory();
+            toast('Історію очищено');
+        };
+        document.getElementById('btn-share').onclick = async () => {
+            const items = Array.from(document.querySelectorAll('.item-inp')).map(i => i.value.trim()).filter(Boolean);
+            const shop = selectedShop ? selectedShop.name : customName;
+            let text = `🛒 RazomDarom (${shop})\n` + items.map((x, i) => `${i + 1}. ${x}`).join('\n');
+            if (navigator.share) {
+                try { await navigator.share({ title: 'RazomDarom', text }); } catch (e) {}
+            } else {
+                navigator.clipboard.writeText(text);
+                toast('📋 Список скопійовано!');
+            }
+        };
+
+        const manifest = {
+            name: "RazomDarom", short_name: "RazomDarom", start_url: ".", display: "standalone",
+            background_color: "#f3f4f6", theme_color: "#2563eb",
+            icons: [{ src: "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='66' font-size='52' text-anchor='middle'>🛒</text></svg>", sizes: "192x192", type: "image/svg+xml" }]
+        };
+        document.getElementById('pwa-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+
+        let deferredPrompt;
+        const installBtn = document.getElementById('btn-install');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'inline-block';
+        });
+        installBtn.onclick = async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt = null;
+            installBtn.style.display = 'none';
+        };
+
+        checkIntegrity();
+        const savedShop = localStorage.getItem('rd_shop');
+        const savedCustom = localStorage.getItem('rd_custom');
+        if (savedCustom) {
+            customName = savedCustom;
+            selectedShop = null;
+            document.getElementById('custom-shop').value = savedCustom;
+        } else if (savedShop) {
+            selectedShop = SHOPS.find(s => s.id === savedShop) || SHOPS[0];
+        }
+
+        const savedItems = JSON.parse(localStorage.getItem('rd_items') || '[]');
+        if (savedItems.length) {
+            savedItems.forEach((v, i) => addRow(v, i === 0 ? 'Наприклад: кава в зернах' : 'Впишіть товар...'));
+        } else {
+            addRow('', 'Наприклад: кава в зернах');
+            addRow('', 'Наприклад: паперові рушники');
+        }
+
+        renderShops();
+        renderHistory();
+    })();
+    </script>
+</body>
+</html>
