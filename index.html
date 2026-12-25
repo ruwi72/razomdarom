@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RazomDarom — Все в одному магазині</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f3f4f6; color: #111827; padding: 14px; max-width: 600px; margin: 0 auto; padding-bottom: 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 22px; color: #2563eb; }
+    .sub { font-size: 12px; color: #6b7280; }
+    .btn-icon { background: #e5e7eb; border: none; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .box { background: #fff; padding: 14px; border-radius: 14px; border: 1px solid #e5e7eb; margin-bottom: 12px; }
+    .item-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 15px; background: #fff; }
+    input:focus { border-color: #2563eb; outline: none; }
+    .btn-del { background: #fee2e2; color: #dc2626; border: none; width: 38px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    .actions { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-add { background: #eff6ff; color: #2563eb; border: 1px dashed #93c5fd; flex: 1; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .btn-go { background: #2563eb; color: #fff; border: none; flex: 1; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .hist { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .hist::-webkit-scrollbar { display: none; }
+    .tag { background: #fff; border: 1px solid #d1d5db; padding: 5px 11px; border-radius: 16px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #4b5563; }
+    .stores-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+    .stores-scroll::-webkit-scrollbar { display: none; }
+    .st-chip { background: #fff; border: 1.5px solid #e5e7eb; padding: 9px 14px; border-radius: 12px; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .st-chip.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .st-chip small { display: block; font-size: 10px; color: #6b7280; font-weight: normal; }
+    .res-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .res-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .res-links { display: flex; flex-direction: column; gap: 6px; }
+    .res-link { display: flex; justify-content: space-between; align-items: center; background: #f9fafb; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: #111827; font-size: 14px; border: 1px solid #f3f4f6; }
+    .res-link span:last-child { color: #2563eb; font-weight: 600; font-size: 13px; }
+    .ad-box { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 14px; text-decoration: none; color: #78350f; margin-bottom: 12px; gap: 10px; }
+    .ad-box b { display: block; font-size: 13px; color: #92400e; }
+    .ad-box span { font-size: 12px; }
+    .ad-badge { background: #f59e0b; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+    .modal { display: none; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #d1d5db; margin-bottom: 12px; }
+    .modal.open { display: block; }
+    .modal input { width: 100%; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>RazomDarom</h1>
+      <div class="sub">Збери все в одному магазині</div>
+    </div>
+    <button class="btn-icon" onclick="shareApp()">📤 Поділитися</button>
+  </header>
+
+  <div class="box">
+    <div id="inputsBox"></div>
+    <div class="actions">
+      <button class="btn-add" onclick="addInput()">+ Товар</button>
+      <button class="btn-go" onclick="runSearch()">🔍 Шукати все</button>
+    </div>
+  </div>
+
+  <div id="histBox" class="hist"></div>
+
+  <div class="sec-head">
+    <span>Магазини (гортайте вбік →)</span>
+    <span style="color:#2563eb;cursor:pointer" onclick="toggleCustom()">+ Свій магазин</span>
+  </div>
+
+  <div id="customForm" class="modal">
+    <input type="text" id="cName" placeholder="Назва магазину (напр. Мій Магазин)">
+    <input type="text" id="cUrl" placeholder="Домен сайту (напр. site.ua)">
+    <button class="btn-go" style="width:100%" onclick="saveCustom()">Зберегти магазин</button>
+  </div>
+
+  <div id="storesRow" class="stores-scroll"></div>
+
+  <a id="ad-slot" class="ad-box" href="https://rozetka.com.ua" target="_blank" rel="noopener">
+    <div>
+      <b id="adTitle">🔥 Вигідний шопінг в одному місці</b>
+      <span id="adDesc">Перевіряйте акції та знижки до -50% на популярні товари →</span>
+    </div>
+    <span class="ad-badge">ПРОМО</span>
+  </a>
+
+  <div id="resultsBox"></div>
+
+  <script>
+    // ВМОНТОВАНА МОНЕТИЗАЦІЯ (замініть "" на ваш DeepLink із SalesDoubler / Admitad)
+    const AFF = {
+      "Rozetka": "",
+      "Prom.ua": "",
+      "Епіцентр": "",
+      "АЛЛО": "",
+      "Comfy": "",
+      "Фокстрот": "",
+      "Цитрус": "",
+      "Maudau": "",
+      "Сільпо": "",
+      "Liki24": "",
+      "EVA": "",
+      "MAKEUP": "",
+      "Kasta": "",
+      "INTERTOP": "",
+      "Answear": ""
+    };
+
+    // ВМОНТОВАНА РЕКЛАМА (ротатор промо-банерів; замініть url на ваші партнерські посилання)
+    const ADS = [
+      { t: "🔥 Розпродаж на Rozetka", d: "Знижки до -50% на техніку, дім та продукти →", u: "https://rozetka.com.ua" },
+      { t: "💊 Доставка ліків Liki24", d: "Порівняння цін в аптеках та швидка доставка →", u: "https://liki24.com" },
+      { t: "💄 Знижки в EVA та MAKEUP", d: "Косметика та догляд з безкоштовною доставкою →", u: "https://eva.ua" }
+    ];
+    (function() {
+      const ad = ADS[Math.floor(Math.random() * ADS.length)];
+      const slot = document.getElementById("ad-slot");
+      if (slot && ad) {
+        document.getElementById("adTitle").textContent = ad.t;
+        document.getElementById("adDesc").textContent = ad.d;
+        slot.href = AFF[ad.t.split(" ").pop()] ? AFF[ad.t.split(" ").pop()] + encodeURIComponent(ad.u) : ad.u;
+      }
+    })();
+    const BASE_STORES = [
+      ["Rozetka", "Маркетплейс", "rozetka.com.ua", "/ua/search/?text="],
+      ["Prom.ua", "Маркетплейс", "prom.ua", "/ua/search?search_term="],
+      ["Епіцентр", "Дім та ремонт", "epicentrk.ua", "/ua/search/?q="],
+      ["Аврора", "Мультимаркет", "avrora.ua", "/ua/?s="],
+      ["Маркетопт", "Продукти", "marketopt.com.ua", "/?s="],
+      ["АЛЛО", "Техніка", "allo.ua", "/ua/catalogsearch/result/?q="],
+      ["Comfy", "Електроніка", "comfy.ua", "/ua/search/?q="],
+      ["Фокстрот", "Електроніка", "foxtrot.com.ua", "/uk/search?query="],
+      ["Цитрус", "Гаджети", "ctrs.com.ua", "/search/?query="],
+      ["MOYO", "Техніка", "moyo.ua", "/ua/search/new/?q="],
+      ["Stylus", "Гаджети", "stylus.ua", "/uk/search?q="],
+      ["КТС", "Гаджети", "ktc.ua", "/search/?q="],
+      ["Brain", "Комп'ютери", "brain.com.ua", "/ukr/search/?Search="],
+      ["Telemart", "ПК та IT", "telemart.ua", "/ua/search/?search_que="],
+      ["Maudau", "Супермаркет", "maudau.com.ua", "/search?text="],
+      ["Сільпо", "Продукти", "silpo.ua", "/search?find="],
+      ["АТБ", "Продукти", "atbmarket.com", "/sch?query="],
+      ["VARUS", "Продукти", "varus.ua", "/uk/search?q="],
+      ["NOVUS", "Продукти", "novus.online", "/search?q="],
+      ["METRO", "Продукти", "metro.zakaz.ua", "/uk/search/?q="],
+      ["Auchan", "Гіпермаркет", "auchan.ua", "/ua/catalogsearch/result/?q="],
+      ["Фора", "Супермаркет", "fora.ua", "/search?q="],
+      ["Велмарт", "Гіпермаркет", "velmart.ua", "/search/?q="],
+      ["Таврія В", "Супермаркет", "tavriav.ua", "/search/?q="],
+      ["Рукавичка", "Супермаркет", "rukavychka.ua", "/?s="],
+      ["Копійка", "Супермаркет", "kopeyka.od.ua", "/search?q="],
+      ["Близенько", "Продукти", "blyzenko.ua", "/?s="],
+      ["THRASH!", "Маркет", "thrash.ua", "/search?q="],
+      ["Glovo", "Доставка", "glovoapp.com", "/ua/uk/kyiv/search?q="],
+      ["Bolt Food", "Доставка їжі", "food.bolt.eu", "/uk-UA/?q="],
+      ["Tabletki.ua", "Аптека", "tabletki.ua", "/uk/search/"],
+      ["Liki24", "Доставка ліків", "liki24.com", "/uk/search/?q="],
+      ["Аптека 9-1-1", "Аптека", "apteka911.ua", "/ua/shop/search?query="],
+      ["Аптека Доброго Дня", "Аптека", "add.ua", "/ua/catalogsearch/result/?q="],
+      ["Подорожник", "Аптека", "podorozhnyk.ua", "/search?q="],
+      ["АНЦ", "Аптека", "anc.ua", "/search?q="],
+      ["EVA", "Краса", "eva.ua", "/ua/q-"],
+      ["MAKEUP", "Косметика", "makeup.com.ua", "/ua/search/?q="],
+      ["Brocard", "Парфумерія", "brocard.ua", "/ua/search?q="],
+      ["Watsons", "Догляд", "watsons.ua", "/uk/search?text="],
+      ["Kasta", "Одяг", "kasta.ua", "/uk/search/?q="],
+      ["INTERTOP", "Взуття", "intertop.ua", "/uk-ua/shopping/catalog/?q="],
+      ["Answear", "Одяг", "answear.ua", "/k/vona?q="],
+      ["Shafa", "Одяг", "shafa.ua", "/uk/clothes?search_text="],
+      ["Sinsay", "Одяг та дім", "sinsay.com", "/ua/uk/search?q="],
+      ["Reserved", "Одяг", "reserved.com", "/ua/uk/search?q="],
+      ["Decathlon", "Спорт", "decathlon.ua", "/uk/search?Ntt="],
+      ["Спортмастер", "Спорт", "sportmaster.ua", "/uk/catalog/search/?q="],
+      ["Мегаспорт", "Спорт", "megasport.ua", "/ua/search/?q="],
+      ["Flagman", "Риболовля", "flagman.kiev.ua", "/ua/search/?q="],
+      ["ІБІС", "Туризм", "ibis.net.ua", "/ua/search/?q="],
+      ["Будинок Іграшок", "Дітям", "bi.ua", "/ukr/search/?q="],
+      ["Антошка", "Дітям", "antoshka.ua", "/ua/catalogsearch/result/?q="],
+      ["Pampik", "Дітям", "pampik.com", "/ua/search?q="],
+      ["Yakaboo", "Книги", "yakaboo.ua", "/ua/search/?q="],
+      ["Книгарня Є", "Книги", "book-ye.com.ua", "/catalog/?q="],
+      ["КСД", "Книги", "ksd.ua", "/search?q="],
+      ["MasterZoo", "Зоотовари", "masterzoo.ua", "/ua/catalog/?q="],
+      ["ZooBonus", "Зоотовари", "zoobonus.ua", "/ua/search?q="],
+      ["Pethouse", "Зоомагазин", "pethouse.ua", "/ua/search/?q="],
+      ["JYSK", "Меблі", "jysk.ua", "/search?query="],
+      ["Mebelok", "Меблі", "mebelok.com", "/uk-ua/search/?q="],
+      ["Агромат", "Сантехніка", "agromat.ua", "/ua/search?q="],
+      ["Дніпро-М", "Інструменти", "dnipro-m.ua", "/search/?q="],
+      ["Exist.ua", "Автозапчастини", "exist.ua", "/uk/search/?query="],
+      ["DOK.ua", "Автотовари", "dok.ua", "/ua/search?q="],
+      ["База Автозвуку", "Автотовари", "avtozvuk.ua", "/ua/search?q="],
+      ["Hotline", "Ціни", "hotline.ua", "/sr/?q="],
+      ["E-Katalog", "Підбір", "ek.ua", "/ua/ek-list.php?search_="]
+    ];
+    let customStores = JSON.parse(localStorage.getItem("rd_custom") || "[]");
+    let historyList = JSON.parse(localStorage.getItem("rd_hist") || "[]");
+    let activeStore = "ALL";
+    let items = ["", ""];
+
+    function getAllStores() {
+      return [
+        ...customStores,
+        ...BASE_STORES.map(s => ({ n: s[0], c: s[1], d: s[2], p: s[3] }))
+      ];
+    }
+
+    function renderInputs() {
+      const box = document.getElementById("inputsBox");
+      box.innerHTML = items.map((val, idx) => `
+        <div class="item-row">
+          <input type="text" value="${val.replace(/"/g, '&quot;')}" oninput="items[${idx}]=this.value" placeholder="Товар ${idx + 1} (напр. кава, батарейки)">
+          ${items.length > 1 ? `<button class="btn-del" onclick="delInput(${idx})">✕</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function addInput() {
+      items.push("");
+      renderInputs();
+    }
+
+    function delInput(idx) {
+      items.splice(idx, 1);
+      renderInputs();
+      renderResults();
+    }
+
+    function toggleCustom() {
+      document.getElementById("customForm").classList.toggle("open");
+    }
+
+    function saveCustom() {
+      const n = document.getElementById("cName").value.trim();
+      const d = document.getElementById("cUrl").value.trim().replace(/^https?:\/\//, "").split("/")[0];
+      if (!n || !d) return alert("Введіть назву та домен магазину");
+      customStores.unshift({ n, c: "Мій магазин", d, p: "/?s=" });
+      localStorage.setItem("rd_custom", JSON.stringify(customStores));
+      document.getElementById("cName").value = "";
+      document.getElementById("cUrl").value = "";
+      toggleCustom();
+      renderStores();
+      renderResults();
+    }
+
+    function selectStore(name) {
+      activeStore = name;
+      renderStores();
+      renderResults();
+    }
+
+    function renderStores() {
+      const all = getAllStores();
+      const chips = [
+        `<div class="st-chip ${activeStore === 'ALL' ? 'active' : ''}" onclick="selectStore('ALL')">Усі магазини<small>${all.length} сайтів</small></div>`,
+        ...all.map(s => `<div class="st-chip ${activeStore === s.n ? 'active' : ''}" onclick="selectStore('${s.n.replace(/'/g, "\\'")}')">${s.n}<small>${s.c}</small></div>`)
+      ];
+      document.getElementById("storesRow").innerHTML = chips.join("");
+    }
+
+    function buildLink(store, query) {
+      const target = query
+        ? "https://" + store.d + store.p + encodeURIComponent(query)
+        : "https://" + store.d;
+      return AFF[store.n] ? AFF[store.n] + encodeURIComponent(target) : target;
+    }
+
+    function renderResults() {
+      const queries = items.map(i => i.trim()).filter(Boolean);
+      const box = document.getElementById("resultsBox");
+      if (!queries.length) {
+        box.innerHTML = `<div style="text-align:center;color:#6b7280;font-size:14px;padding:20px">Введіть товари у поля вище та натисніть «Шукати все»</div>`;
+        return;
+      }
+      const stores = activeStore === "ALL" ? getAllStores() : getAllStores().filter(s => s.n === activeStore);
+      box.innerHTML = stores.map(st => `
+        <div class="res-card">
+          <div class="res-title">
+            <span>${st.n}</span>
+            <a href="${buildLink(st, '')}" target="_blank" rel="noopener" style="font-size:12px;color:#2563eb;text-decoration:none">На сайт ↗</a>
+          </div>
+          <div class="res-links">
+            ${queries.map(q => `
+              <a class="res-link" href="${buildLink(st, q)}" target="_blank" rel="noopener">
+                <span>${q}</span>
+                <span>Знайти →</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory() {
+      document.getElementById("histBox").innerHTML = historyList.map((arr, idx) => `
+        <span class="tag" onclick="loadHistory(${idx})">${arr.join(", ")}</span>
+      `).join("");
+    }
+
+    function loadHistory(idx) {
+      items = [...historyList[idx]];
+      renderInputs();
+      renderResults();
+    }
+
+    function runSearch() {
+      const queries = items.map(i => i.trim()).filter(Boolean);
+      if (queries.length) {
+        const key = queries.join("|");
+        historyList = historyList.filter(h => h.join("|") !== key);
+        historyList.unshift(queries);
+        historyList = historyList.slice(0, 8);
+        localStorage.setItem("rd_hist", JSON.stringify(historyList));
+        renderHistory();
+      }
+      renderResults();
+    }
+
+    function shareApp() {
+      const data = { title: "RazomDarom", text: "Шукай усі товари списком в одному магазині!", url: location.href };
+      if (navigator.share) navigator.share(data).catch(() => {});
+      else { navigator.clipboard.writeText(location.href); alert("Посилання скопійовано!"); }
+    }
+
+    renderInputs();
+    renderStores();
+    renderHistory();
+    renderResults();
+  </script>
+</body>
+</html>
