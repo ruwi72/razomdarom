@@ -490,10 +490,7 @@
                 container.appendChild(span);
             });
         }
-
-        function clearHistory() { localStorage.removeItem('rd_history'); renderHistory(); }
-        renderShops();
-        renderHistory();
-    </script>
-</body>
-</html>
+function clearHistory() {
+  renderShops();
+  renderHistory();
+</script>
