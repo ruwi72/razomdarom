@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RazomDarom — Пошук товарів в одному місці</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f4f6f9; color: #1f2937; padding: 16px; max-width: 600px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { font-size: 24px; color: #111827; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: #6b7280; }
+    .search-box { display: flex; gap: 8px; margin-bottom: 12px; }
+    input { flex: 1; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px; outline: none; }
+    input:focus { border-color: #2563eb; }
+    button { padding: 12px 18px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-share { background: #e5e7eb; color: #374151; width: 100%; margin-bottom: 16px; }
+    .history { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag { background: #fff; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .card { background: #fff; padding: 14px; border-radius: 12px; text-decoration: none; color: #111827; border: 1px solid #e5e7eb; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .card-cat { font-size: 12px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RazomDarom</h1>
+    <p class="subtitle">Купуйте все в одному магазині без переплат за доставку</p>
+  </header>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Введіть назву товару..." autocomplete="off">
+    <button class="btn-primary" onclick="runSearch()">Знайти</button>
+  </div>
+
+  <button class="btn-share" onclick="shareApp()">📤 Поділитися додатком</button>
+  <div id="historyBox" class="history"></div>
+  <div id="storesGrid" class="grid"></div>
+
+  <script>
+    // Партнерські посилання (вставте сюди ваш базовий реферальний префікс для потрібного магазину)
+    const AFF = {
+      // Приклад: "Rozetka": "https://admitad.com"
+    };
+
+    // 50 популярних магазинів України
+    const DATA = [
+      { n: "Rozetka", c: "Маркетплейс", u: "https://rozetka.com.ua" },
+      { n: "Prom.ua", c: "Маркетплейс", u: "https://prom.ua" },
+      { n: "Епіцентр", c: "Дім та ремонт", u: "https://epicentrk.ua" },
+      { n: "АЛЛО", c: "Техніка та гаджети", u: "https://allo.ua" },
+      { n: "Comfy", c: "Електроніка", u: "https://comfy.ua" },
+      { n: "Фокстрот", c: "Електроніка", u: "https://foxtrot.com.ua" },
+      { n: "Цитрус", c: "Гаджети", u: "https://ctrs.com.ua" },
+      { n: "MOYO", c: "Техніка", u: "https://moyo.ua" },
+      { n: "Stylus", c: "Електроніка", u: "https://stylus.ua" },
+      { n: "КТС", c: "Гаджети", u: "https://ktc.ua" },
+      { n: "Maudau", c: "Супермаркет", u: "https://maudau.com.ua" },
+      { n: "Сільпо", c: "Продукти", u: "https://silpo.ua" },
+      { n: "АТБ Маркет", c: "Продукти", u: "https://atbmarket.com" },
+      { n: "VARUS", c: "Продукти", u: "https://varus.ua" },
+      { n: "NOVUS", c: "Продукти", u: "https://novus.online" },
+      { n: "METRO", c: "Опт і продукти", u: "https://zakaz.ua" },
+      { n: "Auchan", c: "Гіпермаркет", u: "https://auchan.ua" },
+      { n: "EVA", c: "Краса та догляд", u: "https://eva.ua" },
+      { n: "MAKEUP", c: "Косметика", u: "https://makeup.com.ua" },
+      { n: "Brocard", c: "Парфумерія", u: "https://brocard.ua" },
+      { n: "Watsons", c: "Догляд та дім", u: "https://watsons.ua" },
+      { n: "Tabletki.ua", c: "Аптека", u: "https://tabletki.ua" },
+      { n: "Liki24", c: "Доставка ліків", u: "https://liki24.com" },
+      { n: "Аптека 9-1-1", c: "Аптека", u: "https://apteka911.ua" },
+      { n: "Аптека Доброго Дня", c: "Аптека", u: "https://add.ua" },
+      { n: "Kasta", c: "Одяг та взуття", u: "https://kasta.ua" },
+      { n: "INTERTOP", c: "Взуття та одяг", u: "https://intertop.ua" },
+      { n: "Answear", c: "Брендовий одяг", u: "https://answear.ua" },
+      { n: "Sinsay", c: "Одяг та дім", u: "https://sinsay.com" },
+      { n: "Reserved", c: "Одяг", u: "https://reserved.com" },
+      { n: "Decathlon", c: "Спорттовари", u: "https://decathlon.ua" },
+      { n: "Спортмастер", c: "Спорт", u: "https://sportmaster.ua" },
+      { n: "Мегаспорт", c: "Спорт та одяг", u: "https://megasport.ua" },
+      { n: "Будинок Іграшок", c: "Дитячі товари", u: "https://bi.ua" },
+      { n: "Антошка", c: "Дитячий світ", u: "https://antoshka.ua" },
+      { n: "Pampik", c: "Товари для дітей", u: "https://pampik.com" },
+      { n: "Yakaboo", c: "Книги", u: "https://yakaboo.ua" },
+      { n: "Книгарня Є", c: "Книги", u: "https://book-ye.com.ua" },
+      { n: "КСД", c: "Книги", u: "https://ksd.ua" },
+      { n: "MasterZoo", c: "Зоотовари", u: "https://masterzoo.ua" },
+      { n: "ZooBonus", c: "Зоотовари", u: "https://zoobonus.ua" },
+      { n: "Pethouse", c: "Зоомагазин", u: "https://pethouse.ua" },
+      { n: "JYSK", c: "Меблі та декор", u: "https://jysk.ua" },
+      { n: "IKEA Україна", c: "Меблі та дім", u: "https://ikea.com" },
+      { n: "Агромат", c: "Плитка та сантехніка", u: "https://agromat.ua" },
+      { n: "Дніпро-М", c: "Інструменти", u: "https://dnipro-m.ua" },
+      { n: "Exist.ua", c: "Автозапчастини", u: "https://exist.ua" },
+      { n: "DOK.ua", c: "Автотовари", u: "https://dok.ua" },
+      { n: "Hotline", c: "Порівняння цін", u: "https://hotline.ua" },
+      { n: "E-Katalog", c: "Підбір товарів", u: "https://ek.ua" }
+    ];
+
+    const input = document.getElementById("searchInput");
+    const grid = document.getElementById("storesGrid");
+    const historyBox = document.getElementById("historyBox");
+    let historyList = JSON.parse(localStorage.getItem("rd_history") || "[]");
+
+    function buildUrl(store, query) {
+      const target = query ? store.u + encodeURIComponent(query) : new URL(store.u).origin;
+      return AFF[store.n] ? AFF[store.n] + encodeURIComponent(target) : target;
+    }
+
+    function renderStores(query = "") {
+      grid.innerHTML = DATA.map(s => `
+        <a class="card" href="${buildUrl(s, query)}" target="_blank" rel="noopener">
+          <span class="card-title">${s.n}</span>
+          <span class="card-cat">${query ? "Шукати «" + query + "»" : s.c}</span>
+        </a>
+      `).join("");
+    }
+
+    function renderHistory() {
+      historyBox.innerHTML = historyList.map(item => `
+        <span class="tag" onclick="selectHistory('${item.replace(/'/g, "\\'")}')">${item}</span>
+      `).join("");
+    }
+
+    function selectHistory(text) {
+      input.value = text;
+      runSearch();
+    }
+
+    function runSearch() {
+      const q = input.value.trim();
+      if (q && !historyList.includes(q)) {
+        historyList.unshift(q);
+        historyList = historyList.slice(0, 8);
+        localStorage.setItem("rd_history", JSON.stringify(historyList));
+        renderHistory();
+      }
+      renderStores(q);
+    }
+
+    input.addEventListener("input", () => renderStores(input.value.trim()));
+    input.addEventListener("keypress", (e) => { if (e.key === "Enter") runSearch(); });
+
+    function shareApp() {
+      const shareData = { title: "RazomDarom", text: "Шукай товари в 50 магазинах України в одному місці!", url: window.location.href };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert("Посилання скопійовано!");
+      }
+    }
+
+    renderHistory();
+    renderStores();
+  </script>
+</body>
+</html>
+    const input = document.getElementById("searchInput");
+    const grid = document.getElementById("storesGrid");
+    const historyBox = document.getElementById("historyBox");
+    let historyList = JSON.parse(localStorage.getItem("rd_history") || "[]");
+
+    function buildUrl(store, query) {
+      const target = query ? store.u + encodeURIComponent(query) : new URL(store.u).origin;
+      return AFF[store.n] ? AFF[store.n] + encodeURIComponent(target) : target;
+    }
+
+    function renderStores(query = "") {
+      grid.innerHTML = DATA.map(s => `
+        <a class="card" href="${buildUrl(s, query)}" target="_blank" rel="noopener">
+          <span class="card-title">${s.n}</span>
+          <span class="card-cat">${query ? "Шукати «" + query + "»" : s.c}</span>
+        </a>
+      `).join("");
+    }
+
+    function renderHistory() {
+      historyBox.innerHTML = historyList.map(item => `
+        <span class="tag" onclick="selectHistory('${item.replace(/'/g, "\\'")}')">${item}</span>
+      `).join("");
+    }
+
+    function selectHistory(text) {
+      input.value = text;
+      runSearch();
+    }
+
+    function runSearch() {
+      const q = input.value.trim();
+      if (q && !historyList.includes(q)) {
+        historyList.unshift(q);
+        historyList = historyList.slice(0, 8);
+        localStorage.setItem("rd_history", JSON.stringify(historyList));
+        renderHistory();
+      }
+      renderStores(q);
+    }
+
+    input.addEventListener("input", () => renderStores(input.value.trim()));
+    input.addEventListener("keypress", (e) => { if (e.key === "Enter") runSearch(); });
+
+    function shareApp() {
+      const shareData = { title: "RazomDarom", text: "Шукай товари в 50 магазинах України в одному місці!", url: window.location.href };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert("Посилання скопійовано!");
+      }
+    }
+
+    renderHistory();
+    renderStores();
+  </script>
+</body>
+</html>
