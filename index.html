@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RazomDarom — Швидкий пошук товарів у магазинах України</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #10b981;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.4;
+            padding-bottom: 40px;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 12px;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #fff;
+            padding: 18px 0 24px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            margin-bottom: 16px;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .logo span {
+            color: #fde047;
+        }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .search-box {
+            display: flex;
+            gap: 8px;
+            background: #fff;
+            padding: 6px;
+            border-radius: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 10px 12px;
+            font-size: 16px;
+            color: var(--text);
+            min-width: 0;
+        }
+        .search-box button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .search-box button:active {
+            background: var(--primary-dark);
+        }
+        .ad-banner {
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .ad-banner strong {
+            color: var(--text);
+            display: block;
+            margin-bottom: 2px;
+        }
+        .custom-store-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .custom-store-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .custom-store-form {
+            display: flex;
+            gap: 8px;
+        }
+        .custom-store-form input {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            min-width: 0;
+        }
+        .custom-store-form input:focus {
+            border-color: var(--primary);
+        }
+        .custom-store-form button {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .categories {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+        .cat-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cat-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .store-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.1s;
+            position: relative;
+        }
+        .store-card:active {
+            transform: scale(0.98);
+        }
+        .store-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .store-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .store-name {
+            font-weight: 700;
+            font-size: 14px;
+            word-break: break-word;
+        }
+        .store-tag {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .store-btn {
+            width: 100%;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .store-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        .delete-custom {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .promo-deals {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .promo-deals h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+        .deal-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .deal-link {
+            background: #fef3c7;
+            color: #92400e;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="header-top">
+            <div class="logo">Razom<span>Darom</span></div>
+            <div class="badge">Пошук вигідних цін</div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Введіть назву товару (напр. кава, смартфон)..." autocomplete="off">
+            <button onclick="searchAllTop()">Знайти</button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- МІСЦЕ ДЛЯ РЕКЛАМНОГО БАНЕРА №1 (Google AdSense / партнерська мережа) -->
+    <div class="ad-banner" id="adSlotTop">
+        <strong>Рекламний блок (AdSense / Партнерська програма)</strong>
+        Тут відображатиметься ваша реклама після підключення коду монетизації
+    </div>
+
+    <!-- ПОЛЕ ДОДАВАННЯ СВОГО МАГАЗИНУ БЕЗ АДРЕСИ -->
+    <div class="custom-store-card">
+        <div class="custom-store-title">+ Додати свій магазин для пошуку (без посилання)</div>
+        <div class="custom-store-form">
+            <input type="text" id="customStoreInput" placeholder="Назва магазину (напр. Аврора, Дніпро-М, Мойо)...">
+            <button onclick="addCustomStore()">Додати</button>
+        </div>
+    </div>
+
+    <!-- КАТЕГОРІЇ -->
+    <div class="categories" id="categoryBar">
+        <button class="cat-btn active" onclick="filterCategory('all', this)">Усі магазини</button>
+        <button class="cat-btn" onclick="filterCategory('custom', this)">Мої магазини</button>
+        <button class="cat-btn" onclick="filterCategory('market', this)">Маркетплейси</button>
+        <button class="cat-btn" onclick="filterCategory('tech', this)">Техніка</button>
+        <button class="cat-btn" onclick="filterCategory('food', this)">Продукти і дім</button>
+        <button class="cat-btn" onclick="filterCategory('beauty', this)">Краса і аптеки</button>
+        <button class="cat-btn" onclick="filterCategory('clothes', this)">Одяг та взуття</button>
+    </div>
+
+    <!-- СІТКА МАГАЗИНІВ -->
+    <div class="stores-grid" id="storesGrid"></div>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RazomDarom — Швидкий пошук товарів у магазинах України</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #10b981;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.4;
+            padding-bottom: 40px;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 12px;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #fff;
+            padding: 18px 0 24px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            margin-bottom: 16px;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .logo span {
+            color: #fde047;
+        }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .search-box {
+            display: flex;
+            gap: 8px;
+            background: #fff;
+            padding: 6px;
+            border-radius: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 10px 12px;
+            font-size: 16px;
+            color: var(--text);
+            min-width: 0;
+        }
+        .search-box button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .search-box button:active {
+            background: var(--primary-dark);
+        }
+        .ad-banner {
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .ad-banner strong {
+            color: var(--text);
+            display: block;
+            margin-bottom: 2px;
+        }
+        .custom-store-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .custom-store-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .custom-store-form {
+            display: flex;
+            gap: 8px;
+        }
+        .custom-store-form input {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            min-width: 0;
+        }
+        .custom-store-form input:focus {
+            border-color: var(--primary);
+        }
+        .custom-store-form button {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .categories {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+        .cat-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cat-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .store-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.1s;
+            position: relative;
+        }
+        .store-card:active {
+            transform: scale(0.98);
+        }
+        .store-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .store-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .store-name {
+            font-weight: 700;
+            font-size: 14px;
+            word-break: break-word;
+        }
+        .store-tag {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .store-btn {
+            width: 100%;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .store-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        .delete-custom {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .promo-deals {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .promo-deals h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+        .deal-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .deal-link {
+            background: #fef3c7;
+            color: #92400e;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="header-top">
+            <div class="logo">Razom<span>Darom</span></div>
+            <div class="badge">Пошук вигідних цін</div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Введіть назву товару (напр. кава, смартфон)..." autocomplete="off">
+            <button onclick="searchAllTop()">Знайти</button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- МІСЦЕ ДЛЯ РЕКЛАМНОГО БАНЕРА №1 (Google AdSense / партнерська мережа) -->
+    <div class="ad-banner" id="adSlotTop">
+        <strong>Рекламний блок (AdSense / Партнерська програма)</strong>
+        Тут відображатиметься ваша реклама після підключення коду монетизації
+    </div>
+
+    <!-- ПОЛЕ ДОДАВАННЯ СВОГО МАГАЗИНУ БЕЗ АДРЕСИ -->
+    <div class="custom-store-card">
+        <div class="custom-store-title">+ Додати свій магазин для пошуку (без посилання)</div>
+        <div class="custom-store-form">
+            <input type="text" id="customStoreInput" placeholder="Назва магазину (напр. Аврора, Дніпро-М, Мойо)...">
+            <button onclick="addCustomStore()">Додати</button>
+        </div>
+    </div>
+
+    <!-- КАТЕГОРІЇ -->
+    <div class="categories" id="categoryBar">
+        <button class="cat-btn active" onclick="filterCategory('all', this)">Усі магазини</button>
+        <button class="cat-btn" onclick="filterCategory('custom', this)">Мої магазини</button>
+        <button class="cat-btn" onclick="filterCategory('market', this)">Маркетплейси</button>
+        <button class="cat-btn" onclick="filterCategory('tech', this)">Техніка</button>
+        <button class="cat-btn" onclick="filterCategory('food', this)">Продукти і дім</button>
+        <button class="cat-btn" onclick="filterCategory('beauty', this)">Краса і аптеки</button>
+        <button class="cat-btn" onclick="filterCategory('clothes', this)">Одяг та взуття</button>
+    </div>
+
+    <!-- СІТКА МАГАЗИНІВ -->
+    <div class="stores-grid" id="storesGrid"></div>
+    <!-- БЛОК МОНЕТИЗАЦІЇ (ПАРТНЕРСЬКІ ПОСИЛАННЯ / КЕШБЕК) -->
+    <div class="promo-deals">
+        <h3>🔥 Вигідні пропозиції та промокоди партнерів</h3>
+        <div class="deal-links">
+            <a href="https://rozetka.com.ua" target="_blank" rel="nofollow noopener" class="deal-link">Знижки дня на Rozetka →</a>
+            <a href="https://prom.ua" target="_blank" rel="nofollow noopener" class="deal-link">Розпродаж на Prom.ua →</a>
+            <a href="https://epicentrk.ua" target="_blank" rel="nofollow noopener" class="deal-link">Акції в Епіцентрі →</a>
+            <a href="https://eva.ua" target="_blank" rel="nofollow noopener" class="deal-link">Товари зі знижкою в EVA →</a>
+        </div>
+    </div>
+
+    <!-- МІСЦЕ ДЛЯ РЕКЛАМНОГО БАНЕРА №2 -->
+    <div class="ad-banner" id="adSlotBottom">
+        <strong>Нижній рекламний блок</strong>
+        Місце для банера AdSense, Admitad, SalesDoubler або прямих рекламодавців
+    </div>
+
+    <footer>
+        © 2026 RazomDarom.com.ua — Швидкий пошук товарів у магазинах України
+    </footer>
+</div>
+
+<script>
+    // База перевірених українських магазинів із робочим пошуком
+    const defaultStores = [
+        { name: "Rozetka", cat: "market", color: "#00a046", tag: "Маркетплейс №1", url: "https://rozetka.com.ua" },
+        { name: "Prom.ua", cat: "market", color: "#7c3aed", tag: "Мільйони товарів", url: "https://prom.ua" },
+        { name: "Епіцентр", cat: "food", color: "#2563eb", tag: "Все для дому і ремонту", url: "https://epicentrk.ua" },
+        { name: "Hotline", cat: "tech", color: "#dc2626", tag: "Порівняння цін", url: "https://hotline.ua" },
+        { name: "OLX", cat: "market", color: "#002f34", tag: "Оголошення та б/в", url: "https://olx.ua" },
+        { name: "Comfy", cat: "tech", color: "#43b02a", tag: "Побутова техніка", url: "https://comfy.ua" },
+        { name: "Алло", cat: "tech", color: "#e11d48", tag: "Смартфони та гаджети", url: "https://allo.ua" },
+        { name: "Фокстрот", cat: "tech", color: "#ea580c", tag: "Електроніка для дому", url: "https://foxtrot.com.ua" },
+        { name: "Цитрус", cat: "tech", color: "#f97316", tag: "Гаджети та аксесуари", url: "https://ctrs.com.ua" },
+        { name: "АТБ-Маркет", cat: "food", color: "#1d4ed8", tag: "Продукти харчування", url: "https://atbmarket.com" },
+        { name: "Сільпо", cat: "food", color: "#f59e0b", tag: "Супермаркет онлайн", url: "https://silpo.ua" },
+        { name: "EVA", cat: "beauty", color: "#db2777", tag: "Косметика та догляд", url: "https://eva.ua" },
+        { name: "MakeUp", cat: "beauty", color: "#111827", tag: "Парфумерія і краса", url: "https://makeup.com.ua" },
+        { name: "Tabletki.ua", cat: "beauty", color: "#059669", tag: "Пошук ліків в аптеках", url: "https://tabletki.ua" },
+        { name: "Аптека 9-1-1", cat: "beauty", color: "#0284c7", tag: "Аптечна мережа", url: "https://apteka911.ua" },
+        { name: "Kasta", cat: "clothes", color: "#18181b", tag: "Одяг та взуття", url: "https://kasta.ua" },
+        { name: "Intertop", cat: "clothes", color: "#16a34a", tag: "Брендове взуття", url: "https://intertop.ua" },
+        { name: "Answear", cat: "clothes", color: "#374151", tag: "Модний одяг", url: "https://answear.ua" },
+        { name: "Maudau", cat: "food", color: "#7e22ce", tag: "Повсякденні покупки", url: "https://maudau.com.ua" },
+        { name: "Google Покупки", cat: "market", color: "#4285f4", tag: "Пошук по всіх сайтах", url: "https://google.com" }
+    ];
+
+    let currentCategory = "all";
+    let customStores = JSON.parse(localStorage.getItem("razomdarom_custom_stores") || "[]");
+
+    function renderStores() {
+        const grid = document.getElementById("storesGrid");
+        grid.innerHTML = "";
+
+        const allList = [
+            ...customStores.map((name, idx) => ({
+                name: name,
+                cat: "custom",
+                color: "#0d9488",
+                tag: "Ваш магазин",
+                isCustom: true,
+                customIndex: idx
+            })),
+            ...defaultStores
+        ];
+
+        const filtered = allList.filter(store => {
+            if (currentCategory === "all") return true;
+            return store.cat === currentCategory;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 20px; color: #6b7280;">У цій категорії поки немає магазинів. Додайте свій магазин вище!</div>';
+            return;
+        }
+
+        filtered.forEach(store => {
+            const card = document.createElement("div");
+            card.className = "store-card";
+
+            const firstLetter = store.name.charAt(0).toUpperCase();
+            const deleteBtn = store.isCustom
+                ? `<button class="delete-custom" title="Видалити" onclick="removeCustomStore(${store.customIndex})">×</button>`
+                : "";
+
+            card.innerHTML = `
+                ${deleteBtn}
+                <div>
+                    <div class="store-header">
+                        <div class="store-icon" style="background:${store.color}">${firstLetter}</div>
+                        <div class="store-name">${escapeHtml(store.name)}</div>
+                    </div>
+                    <div class="store-tag">${store.tag}</div>
+                </div>
+                <button class="store-btn" onclick="openStoreSearch('${escapeJs(store.name)}', '${store.url || ""}', ${!!store.isCustom})">
+                    Шукати тут →
+                </button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function openStoreSearch(storeName, directUrl, isCustom) {
+        const input = document.getElementById("searchInput");
+        const query = input.value.trim();
+
+        if (!query) {
+            input.focus();
+            input.style.outline = "2px solid #ef4444";
+            setTimeout(() => { input.style.outline = "none"; }, 1200);
+            alert("Спочатку введіть назву товару у верхнє поле пошуку!");
+            return;
+        }
+
+        const encodedQuery = encodeURIComponent(query);
+        let finalUrl = "";
+
+        if (!isCustom && directUrl) {
+            // Спеціальне форматування для OLX та Tabletki.ua
+            if (directUrl.includes("olx.ua")) {
+                finalUrl = directUrl + encodedQuery + "/";
+            } else if (directUrl.includes("tabletki.ua")) {
+                finalUrl = directUrl + encodedQuery + "/";
+            } else {
+                finalUrl = directUrl + encodedQuery;
+            }
+        } else {
+            // Розумний пошук для власного магазину без URL-адреси
+            const smartQuery = encodeURIComponent(`купити ${query} ${storeName} ціна Україна`);
+            finalUrl = `https://google.com{smartQuery}`;
+        }
+
+        window.open(finalUrl, "_blank", "noopener,noreferrer");
+    }
+
+    function searchAllTop() {
+        const input = document.getElementById("searchInput");
+        const query = input.value.trim();
+
+        if (!query) {
+            input.focus();
+            alert("Введіть назву товару для пошуку!");
+            return;
+        }
+        // Кнопка "Знайти" відкриває порівняння цін у Google Покупках по всій Україні
+        const url = "https://google.com" + encodeURIComponent(query);
+        window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function addCustomStore() {
+        const input = document.getElementById("customStoreInput");
+        const name = input.value.trim();
+        if (!name) {
+            alert("Введіть назву магазину (наприклад: Аврора)");
+            return;
+        }
+        if (!customStores.includes(name)) {
+            customStores.unshift(name);
+            localStorage.setItem("razomdarom_custom_stores", JSON.stringify(customStores));
+        }
+        input.value = "";
+        renderStores();
+    }
+
+    function removeCustomStore(index) {
+        customStores.splice(index, 1);
+        localStorage.setItem("razomdarom_custom_stores", JSON.stringify(customStores));
+        renderStores();
+    }
+
+    function filterCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderStores();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeJs(text) {
+        return text.replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    // Пошук по натисканню Enter
+    document.getElementById("searchInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") searchAllTop();
+    });
+    document.getElementById("customStoreInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") addCustomStore();
+    });
+
+    // Перший запуск
+    renderStores();
+</script>
+</body>
+</html>
+        .custom-store-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .custom-store-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .custom-store-form {
+            display: flex;
+            gap: 8px;
+        }
+        .custom-store-form input {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            min-width: 0;
+        }
+        .custom-store-form input:focus {
+            border-color: var(--primary);
+        }
+        .custom-store-form button {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .categories {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+        .cat-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cat-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .store-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.1s;
+            position: relative;
+        }
+        .store-card:active {
+            transform: scale(0.98);
+        }
+        .store-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .store-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .store-name {
+            font-weight: 700;
+            font-size: 14px;
+            word-break: break-word;
+        }
+        .store-tag {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .store-btn {
+            width: 100%;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .store-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        .delete-custom {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .promo-deals {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .promo-deals h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+        .deal-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .deal-link {
+            background: #fef3c7;
+            color: #92400e;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="header-top">
+            <div class="logo">Razom<span>Darom</span></div>
+            <div class="badge">Пошук вигідних цін</div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Введіть назву товару (напр. кава, смартфон)..." autocomplete="off">
+            <button onclick="searchAllTop()">Знайти</button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- МІСЦЕ ДЛЯ РЕКЛАМНОГО БАНЕРА №1 (Google AdSense / партнерська мережа) -->
+    <div class="ad-banner" id="adSlotTop">
+        <strong>Рекламний блок (AdSense / Партнерська програма)</strong>
+        Тут відображатиметься ваша реклама після підключення коду монетизації
+    </div>
+
+    <!-- ПОЛЕ ДОДАВАННЯ СВОГО МАГАЗИНУ БЕЗ АДРЕСИ -->
+    <div class="custom-store-card">
+        <div class="custom-store-title">+ Додати свій магазин для пошуку (без посилання)</div>
+        <div class="custom-store-form">
+            <input type="text" id="customStoreInput" placeholder="Назва магазину (напр. Аврора, Дніпро-М, Мойо)...">
+            <button onclick="addCustomStore()">Додати</button>
+        </div>
+    </div>
+
+    <!-- КАТЕГОРІЇ -->
+    <div class="categories" id="categoryBar">
+        <button class="cat-btn active" onclick="filterCategory('all', this)">Усі магазини</button>
+        <button class="cat-btn" onclick="filterCategory('custom', this)">Мої магазини</button>
+        <button class="cat-btn" onclick="filterCategory('market', this)">Маркетплейси</button>
+        <button class="cat-btn" onclick="filterCategory('tech', this)">Техніка</button>
+        <button class="cat-btn" onclick="filterCategory('food', this)">Продукти і дім</button>
+        <button class="cat-btn" onclick="filterCategory('beauty', this)">Краса і аптеки</button>
+        <button class="cat-btn" onclick="filterCategory('clothes', this)">Одяг та взуття</button>
+    </div>
+
+    <!-- СІТКА МАГАЗИНІВ -->
+    <div class="stores-grid" id="storesGrid"></div>
+    <div class="promo-deals">
+        <h3>🔥 Вигідні пропозиції та промокоди партнерів</h3>
+        <div class="deal-links">
+            <a href="https://rozetka.com.ua" target="_blank" rel="nofollow noopener" class="deal-link">Знижки дня на Rozetka →</a>
+            <a href="https://prom.ua" target="_blank" rel="nofollow noopener" class="deal-link">Розпродаж на Prom.ua →</a>
+            <a href="https://epicentrk.ua" target="_blank" rel="nofollow noopener" class="deal-link">Акції в Епіцентрі →</a>
+            <a href="https://eva.ua" target="_blank" rel="nofollow noopener" class="deal-link">Товари зі знижкою в EVA →</a>
+        </div>
+    </div>
+
+    <div class="ad-banner" id="adSlotBottom">
+        <strong>Нижній рекламний блок</strong>
+        Місце для банера AdSense, Admitad, SalesDoubler або прямих рекламодавців
+    </div>
+
+    <footer>
+        © 2026 RazomDarom.com.ua — Швидкий пошук товарів у магазинах України
+    </footer>
+</div>
+
+<script>
+    const defaultStores = [
+        { name: "Rozetka", cat: "market", color: "#00a046", tag: "Маркетплейс №1", url: "https://rozetka.com.ua" },
+        { name: "Prom.ua", cat: "market", color: "#7c3aed", tag: "Мільйони товарів", url: "https://prom.ua" },
+        { name: "Епіцентр", cat: "food", color: "#2563eb", tag: "Все для дому і ремонту", url: "https://epicentrk.ua" },
+        { name: "Hotline", cat: "tech", color: "#dc2626", tag: "Порівняння цін", url: "https://hotline.ua" },
+        { name: "OLX", cat: "market", color: "#002f34", tag: "Оголошення та б/в", url: "https://olx.ua" },
+        { name: "Comfy", cat: "tech", color: "#43b02a", tag: "Побутова техніка", url: "https://comfy.ua" },
+        { name: "Алло", cat: "tech", color: "#e11d48", tag: "Смартфони та гаджети", url: "https://allo.ua" },
+        { name: "Фокстрот", cat: "tech", color: "#ea580c", tag: "Електроніка для дому", url: "https://foxtrot.com.ua" },
+        { name: "Цитрус", cat: "tech", color: "#f97316", tag: "Гаджети та аксесуари", url: "https://ctrs.com.ua" },
+        { name: "АТБ-Маркет", cat: "food", color: "#1d4ed8", tag: "Продукти харчування", url: "https://atbmarket.com" },
+        { name: "Сільпо", cat: "food", color: "#f59e0b", tag: "Супермаркет онлайн", url: "https://silpo.ua" },
+        { name: "EVA", cat: "beauty", color: "#db2777", tag: "Косметика та догляд", url: "https://eva.ua" },
+        { name: "MakeUp", cat: "beauty", color: "#111827", tag: "Парфумерія і краса", url: "https://makeup.com.ua" },
+        { name: "Tabletki.ua", cat: "beauty", color: "#059669", tag: "Пошук ліків в аптеках", url: "https://tabletki.ua" },
+        { name: "Аптека 9-1-1", cat: "beauty", color: "#0284c7", tag: "Аптечна мережа", url: "https://apteka911.ua" },
+        { name: "Kasta", cat: "clothes", color: "#18181b", tag: "Одяг та взуття", url: "https://kasta.ua" },
+        { name: "Intertop", cat: "clothes", color: "#16a34a", tag: "Брендове взуття", url: "https://intertop.ua" },
+        { name: "Answear", cat: "clothes", color: "#374151", tag: "Модний одяг", url: "https://answear.ua" },
+        { name: "Maudau", cat: "food", color: "#7e22ce", tag: "Повсякденні покупки", url: "https://maudau.com.ua" },
+        { name: "Google Покупки", cat: "market", color: "#4285f4", tag: "Пошук по всіх сайтах", url: "https://google.com" }
+    ];
+
+    let currentCategory = "all";
+    let customStores = JSON.parse(localStorage.getItem("razomdarom_custom_stores") || "[]");
+
+    function renderStores() {
+        const grid = document.getElementById("storesGrid");
+        grid.innerHTML = "";
+
+        const allList = [
+            ...customStores.map((name, idx) => ({
+                name: name,
+                cat: "custom",
+                color: "#0d9488",
+                tag: "Ваш магазин",
+                isCustom: true,
+                customIndex: idx
+            })),
+            ...defaultStores
+        ];
+
+        const filtered = allList.filter(store => {
+            if (currentCategory === "all") return true;
+            return store.cat === currentCategory;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 20px; color: #6b7280;">У цій категорії поки немає магазинів. Додайте свій магазин вище!</div>';
+            return;
+        }
+
+        filtered.forEach(store => {
+            const card = document.createElement("div");
+            card.className = "store-card";
+
+            const firstLetter = store.name.charAt(0).toUpperCase();
+            const deleteBtn = store.isCustom
+                ? `<button class="delete-custom" title="Видалити" onclick="removeCustomStore(${store.customIndex})">×</button>`
+                : "";
+
+            card.innerHTML = `
+                ${deleteBtn}
+                <div>
+                    <div class="store-header">
+                        <div class="store-icon" style="background:${store.color}">${firstLetter}</div>
+                        <div class="store-name">${escapeHtml(store.name)}</div>
+                    </div>
+                    <div class="store-tag">${store.tag}</div>
+                </div>
+                <button class="store-btn" onclick="openStoreSearch('${escapeJs(store.name)}', '${store.url || ""}', ${!!store.isCustom})">
+                    Шукати тут →
+                </button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function openStoreSearch(storeName, directUrl, isCustom) {
+        const input = document.getElementById("searchInput");
+        const query = input.value.trim();
+
+        if (!query) {
+            input.focus();
+            input.style.outline = "2px solid #ef4444";
+            setTimeout(() => { input.style.outline = "none"; }, 1200);
+            alert("Спочатку введіть назву товару у верхнє поле пошуку!");
+            return;
+        }
+
+        const encodedQuery = encodeURIComponent(query);
+        let finalUrl = "";
+
+        if (!isCustom && directUrl) {
+            if (directUrl.includes("olx.ua") || directUrl.includes("tabletki.ua")) {
+                finalUrl = directUrl + encodedQuery + "/";
+            } else {
+                finalUrl = directUrl + encodedQuery;
+            }
+        } else {
+            const smartQuery = encodeURIComponent("купити " + query + " " + storeName + " ціна Україна");
+            finalUrl = "https://google.com" + smartQuery;
+        }
+
+        window.open(finalUrl, "_blank", "noopener,noreferrer");
+    }
+
+    function searchAllTop() {
+        const input = document.getElementById("searchInput");
+        const query = input.value.trim();
+
+        if (!query) {
+            input.focus();
+            alert("Введіть назву товару для пошуку!");
+            return;
+        }
+        const url = "https://google.com" + encodeURIComponent(query);
+        window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function addCustomStore() {
+        const input = document.getElementById("customStoreInput");
+        const name = input.value.trim();
+        if (!name) {
+            alert("Введіть назву магазину (наприклад: Аврора)");
+            return;
+        }
+        if (!customStores.includes(name)) {
+            customStores.unshift(name);
+            localStorage.setItem("razomdarom_custom_stores", JSON.stringify(customStores));
+        }
+        input.value = "";
+        renderStores();
+    }
+
+    function removeCustomStore(index) {
+        customStores.splice(index, 1);
+        localStorage.setItem("razomdarom_custom_stores", JSON.stringify(customStores));
+        renderStores();
+    }
+
+    function filterCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderStores();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeJs(text) {
+        return text.replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    document.getElementById("searchInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") searchAllTop();
+    });
+    document.getElementById("customStoreInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") addCustomStore();
+    });
+
+    renderStores();
+</script>
+</body>
+</html>
