@@ -382,7 +382,6 @@ function buildOrderTools() {
     const sh = document.createElement("button"); sh.textContent = "Поділитися додатком / сайтом";
     sh.style.cssText = "width:100%;background:#0f172a;color:#fff;border:none;padding:10px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px;";
     sh.onclick = function() {
-        const msg = "RazomDarom — зручний пошук товарів в одному магазині України, щоб не платити за доставку декілька раз:";
         const link = "https://" + "razomdarom.com.ua";
         if (navigator.share) { navigator.share({ title: "RazomDarom", text: msg, url: link }).catch(function() {}); } else { copyTextSafe(msg + "\n" + link, sh); }
     };
